@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LettrLabs All-Hands Intake</title>
+<style>
+  :root {
+    --orange: #E46000;
+    --navy: #1E2749;
+    --lavender: #B0A5F1;
+    --pale: #F5F3FA;
+    --border: #E5E5E5;
+    --muted: #6B6B6B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    margin: 0;
+    background: #FAFAFA;
+    color: var(--navy);
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  }
+  /* Sidebar */
+  .sidebar {
+    background: white;
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--navy);
+    margin: 0 0 4px;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0 0 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .nav-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 12px 8px 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--navy);
+    margin-bottom: 2px;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--pale); }
+  .nav-item.active {
+    background: var(--navy);
+    color: white;
+  }
+  .nav-item.complete::after {
+    content: "●";
+    color: var(--orange);
+    font-size: 10px;
+  }
+  .nav-item.active.complete::after {
+    color: var(--lavender);
+  }
+  /* Main */
+  .main {
+    padding: 32px 40px 80px;
+    max-width: 760px;
+  }
+  .section-header {
+    border-bottom: 2px solid var(--orange);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+  }
+  .section-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--orange);
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--navy);
+  }
+  .section-help {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+  .field {
+    margin-bottom: 18px;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .field .hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 400;
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--navy);
+    background: white;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 2px rgba(228, 96, 0, 0.15);
+  }
+  .field textarea { min-height: 60px; resize: vertical; }
+  .skip-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--pale);
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+  .skip-row input { margin: 0; }
+  .repeater-item {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .repeater-item .item-num {
+    position: absolute;
+    top: -8px;
+    left: 12px;
+    background: var(--navy);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .remove-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 8px;
+  }
+  .remove-btn:hover { color: #C00; }
+  .add-btn {
+    background: white;
+    border: 1px dashed var(--navy);
+    color: var(--navy);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    width: 100%;
+  }
+  .add-btn:hover { background: var(--pale); }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  /* Footer / Build */
+  .footer {
+    position: fixed;
+    bottom: 0;
+    left: 240px;
+    right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+  }
+  .footer-status {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer-status strong { color: var(--navy); }
+  .build-btn {
+    background: var(--orange);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .build-btn:hover { background: #C95400; }
+  .secondary-btn {
+    background: white;
+    color: var(--navy);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    margin-right: 8px;
+  }
+  .secondary-btn:hover { background: var(--pale); }
+  /* Filter banner */
+  .filter-banner {
+    background: var(--pale);
+    border-left: 3px solid var(--lavender);
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .filter-banner button {
+    background: transparent;
+    border: none;
+    color: var(--navy);
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 12px;
+    text-decoration: underline;
+  }
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(30, 39, 73, 0.6);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-bg.active { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 640px;
+    width: 90%;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    color: var(--navy);
+  }
+  .modal p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+  .modal pre {
+    background: var(--pale);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    font-size: 11px;
+    overflow: auto;
+    flex: 1;
+    margin: 0 0 16px;
+    font-family: 'SF Mono', Consolas, monospace;
+    color: var(--navy);
+    white-space: pre-wrap;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .copy-btn {
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .copy-btn:hover { background: #2A3661; }
+  .copy-btn.copied { background: #2D8659; }
+  /* Filter dropdown */
+  .filter-bar {
+    margin-bottom: 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .filter-bar select {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    background: white;
+    color: var(--navy);
+  }
+  .empty-state {
+    padding: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <p class="brand">LettrLabs</p>
+    <p class="brand-sub">All-Hands Intake</p>
+
+    <div class="filter-bar">
+      <select id="role-filter" onchange="filterByRole(this.value)">
+        <option value="all">View: All sections</option>
+        <option value="exec">Exec / Company</option>
+        <option value="culture">Culture</option>
+        <option value="sales">Sales</option>
+        <option value="marketing">Marketing</option>
+        <option value="product">Product</option>
+        <option value="engineering">Engineering</option>
+        <option value="cs">Customer Success</option>
+        <option value="ops">Operations</option>
+        <option value="people">People / HR</option>
+      </select>
+    </div>
+
+    <div id="nav-list"></div>
+  </aside>
+
+  <main class="main">
+    <div id="section-content"></div>
+  </main>
+</div>
+
+<div class="footer">
+  <div class="footer-status">
+    <span id="progress-text">0 of 0 sections complete</span>
+  </div>
+  <div>
+    <button class="secondary-btn" onclick="resetAll()">Reset all</button>
+    <button class="build-btn" onclick="buildDeck()">Build deck →</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>Ready to build</h2>
+    <p>Copy the JSON below and paste it back to Claude in chat. Claude will use it to generate the .pptx with all your content.</p>
+    <pre id="output-json"></pre>
+    <div class="modal-actions">
+      <button class="secondary-btn" onclick="closeModal()">Close</button>
+      <button class="copy-btn" id="copy-btn" onclick="copyJSON()">Copy JSON</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== SECTION DEFINITIONS ==========
+// Each section maps to one or more slides. `role` controls filtering.
+// `fields` defines what to ask. `repeater` means a list of items.
+
+const SECTIONS = [
+  {
+    id: 'meta',
+    role: 'exec',
+    title: 'Meeting basics',
+    eyebrow: 'Setup',
+    help: 'The month/year for the title slide. Required.',
+    fields: [
+      { name: 'month', label: 'Month', type: 'text', placeholder: 'May', hint: 'Full month name' },
+      { name: 'year', label: 'Year', type: 'text', placeholder: '2026', hint: '4-digit year' },
+    ],
+    skippable: false,
+  },
+  {
+    id: 'company_metrics',
+    role: 'exec',
+    title: 'Company metrics — last month',
+    eyebrow: 'Company update · Slide 1',
+    help: 'The headline numbers slide. Title becomes "Last month hit $X ARR". Skip the slide if not relevant.',
+    fields: [
+      { name: 'arr_current', label: 'Current ARR', type: 'text', placeholder: '$9.2M' },
+      { name: 'arr_yoy_change', label: 'YoY change', type: 'text', placeholder: '+31%', hint: 'e.g., +31%, up from $7.0M' },
+      { name: 'new_logos', label: 'New logos closed', type: 'text', placeholder: '11' },
+      { name: 'new_logos_note', label: 'New logos note', type: 'text', placeholder: 'including 3 enterprise accounts' },
+      { name: 'net_retention', label: 'Net retention', type: 'text', placeholder: '118% TTM' },
+      { name: 'cash_position', label: 'Cash position', type: 'text', placeholder: '$14.1M, ~22 months runway' },
+      { name: 'headcount', label: 'Headcount', type: 'text', placeholder: '67 (+4 since last all-hands)' },
+    ],
+  },
+  {
+    id: 'whats_working',
+    role: 'exec',
+    title: "What's working",
+    eyebrow: 'Company update · Slide 2',
+    help: 'Up to 5 wins across the company. Each is a label + body bullet.',
+    repeater: true,
+    repeaterItemName: 'win',
+    repeaterMin: 0,
+    repeaterMax: 5,
+    fields: [
+      { name: 'label', label: 'Label', type: 'text', placeholder: 'Enterprise pipeline' },
+      { name: 'body', label: 'Detail', type: 'text', placeholder: 'doubled QoQ; first $250K+ ACV deal in late stage' },
+    ],
+  },
+  {
+    id: 'whats_not_working',
+    role: 'exec',
+    title: 'What needs attention',
+    eyebrow: 'Company update · Slide 3',
+    help: 'Up to 5 honest issues. Direct, no spin.',
+    repeater: true,
+    repeaterItemName: 'issue',
+    repeaterMin: 0,
+    repeaterMax: 5,
+    fields: [
+      { name: 'label', label: 'Label', type: 'text', placeholder: 'Mid-market churn' },
+      { name: 'body', label: 'Detail', type: 'text', placeholder: 'lost 2 accounts under $50K ACV; root cause: onboarding friction' },
+    ],
+  },
+  {
+    id: 'culture_value',
+    role: 'culture',
+    title: 'Culture spotlight',
+    eyebrow: 'Culture · Slide 1',
+    help: 'Pick which company value to highlight this month.',
+    fields: [
+      { name: 'value_name', label: 'Value being highlighted', type: 'text', placeholder: 'Solve for the Customer' },
+      { name: 'description', label: 'Description', type: 'textarea', placeholder: 'We start with what the customer is trying to accomplish, then work backward...', hint: '2-3 sentences max' },
+    ],
+  },
+  {
+    id: 'customer_story',
+    role: 'culture',
+    title: 'Customer story',
+    eyebrow: 'Culture · Slide 2',
+    help: 'A specific story that demonstrates the value above.',
+    fields: [
+      { name: 'customer_name', label: 'Customer name', type: 'text', placeholder: 'Fairway Mortgage' },
+      { name: 'situation', label: 'Situation', type: 'text', placeholder: 'Fairway needed a 14-day campaign turnaround for a rate-drop window' },
+      { name: 'response', label: 'Team response', type: 'text', placeholder: 'Nadia and Marcus pulled in Production same day; full proof in 36 hours' },
+      { name: 'outcome', label: 'Outcome', type: 'text', placeholder: 'Campaign shipped on day 11; 4.2% response rate, double their baseline' },
+      { name: 'quote', label: 'Customer quote (optional)', type: 'text', placeholder: '"Your team treated this like it was your own mortgage business."' },
+      { name: 'why_matters', label: 'Why it matters', type: 'text', placeholder: 'Solving for the customer means owning their deadline as ours' },
+    ],
+  },
+  {
+    id: 'sales',
+    role: 'sales',
+    title: 'Sales update',
+    eyebrow: 'Departments · Sales',
+    help: 'Title becomes "Sales: X wins, $YM new ARR booked".',
+    fields: [
+      { name: 'wins_count', label: 'New logos won', type: 'text', placeholder: '11' },
+      { name: 'new_arr', label: 'New ARR booked', type: 'text', placeholder: '$1.6M' },
+      { name: 'biggest_deal', label: 'Biggest deal', type: 'text', placeholder: '$340K (Tier-1 lender)' },
+      { name: 'pipeline', label: 'Pipeline', type: 'text', placeholder: '$8.4M weighted, +22% QoQ; coverage ratio 3.1x' },
+      { name: 'win_rate', label: 'Win rate', type: 'text', placeholder: '34% on enterprise, 41% on mid-market' },
+      { name: 'focus', label: 'Focus area', type: 'text', placeholder: 'shifting top-of-funnel emphasis to mortgage and home services verticals' },
+      { name: 'asks', label: 'Asks / blockers', type: 'text', placeholder: 'marketing-sourced enterprise leads still under 30% of pipeline' },
+    ],
+  },
+  {
+    id: 'marketing',
+    role: 'marketing',
+    title: 'Marketing update',
+    eyebrow: 'Departments · Marketing',
+    help: '',
+    fields: [
+      { name: 'mqls', label: 'MQLs this month', type: 'text', placeholder: '1,840 (+12% MoM)' },
+      { name: 'cpl', label: 'Cost per lead', type: 'text', placeholder: '$84' },
+      { name: 'campaign_or_launch', label: 'Major campaign / launch', type: 'text', placeholder: 'Brand site relaunch shipped April 22; bounce rate -18%, demo requests +24%' },
+      { name: 'webinar_event', label: 'Webinar / event', type: 'text', placeholder: 'Direct Mail in 2026 series averaged 412 live attendees' },
+      { name: 'paid', label: 'Paid channel update', type: 'text', placeholder: 'LinkedIn ROAS climbed to 3.4 after creative refresh' },
+      { name: 'next_focus', label: 'Next month focus', type: 'text', placeholder: 'ABM motion for 50 named enterprise accounts' },
+    ],
+  },
+  {
+    id: 'product',
+    role: 'product',
+    title: 'Product update',
+    eyebrow: 'Departments · Product',
+    help: 'List what shipped, what is in progress, and roadmap.',
+    fields: [
+      { name: 'shipped_1', label: 'Shipped (1)', type: 'text', placeholder: 'Variable Print 2.0 (per-recipient personalization at scale)' },
+      { name: 'shipped_2', label: 'Shipped (2)', type: 'text', placeholder: 'Public API beta with 14 design partners enrolled' },
+      { name: 'in_progress', label: 'In progress', type: 'text', placeholder: 'Campaign Insights dashboard, GA target end of month' },
+      { name: 'discovery', label: 'In discovery', type: 'text', placeholder: 'Triggered campaigns from CRM events; specs landing this week' },
+      { name: 'roadmap', label: 'Roadmap signal', type: 'text', placeholder: 'Q3 priority is multi-touch journeys (mail + digital sequencing)' },
+    ],
+  },
+  {
+    id: 'engineering',
+    role: 'engineering',
+    title: 'Engineering update',
+    eyebrow: 'Departments · Engineering',
+    help: '',
+    fields: [
+      { name: 'reliability', label: 'Reliability', type: 'text', placeholder: '99.95% uptime; one P2 incident, resolved in 38 minutes' },
+      { name: 'velocity', label: 'Velocity', type: 'text', placeholder: 'deploy frequency up to 6.2/week (was 4.1 in Q1)' },
+      { name: 'platform', label: 'Platform', type: 'text', placeholder: 'migrated print queue to event-driven architecture; throughput +3x' },
+      { name: 'tech_debt', label: 'Tech debt', type: 'text', placeholder: 'retired legacy proofing service, removed 14K lines of code' },
+      { name: 'next_focus', label: 'Next month focus', type: 'text', placeholder: 'API rate-limiting and observability for the public API GA' },
+    ],
+  },
+  {
+    id: 'cs',
+    role: 'cs',
+    title: 'Customer Success update',
+    eyebrow: 'Departments · CS',
+    help: '',
+    fields: [
+      { name: 'nps', label: 'NPS', type: 'text', placeholder: '61 (up from 54 last quarter); strongest gains in mortgage segment' },
+      { name: 'gross_retention', label: 'Gross retention', type: 'text', placeholder: '94% trailing twelve months' },
+      { name: 'expansion', label: 'Expansion', type: 'text', placeholder: '9 accounts upsized; $410K in expansion ARR' },
+      { name: 'onboarding', label: 'Onboarding', type: 'text', placeholder: 'new playbook cut time-to-first-campaign from 21 days to 12' },
+      { name: 'watch', label: 'Watchlist', type: 'text', placeholder: '2 mid-market accounts in red; recovery plans active' },
+    ],
+  },
+  {
+    id: 'operations',
+    role: 'ops',
+    title: 'Operations update',
+    eyebrow: 'Departments · Ops',
+    help: '',
+    fields: [
+      { name: 'volume', label: 'Volume', type: 'text', placeholder: '1.2M pieces mailed, an all-time monthly record' },
+      { name: 'on_time', label: 'On-time delivery', type: 'text', placeholder: '99.4% from Chicago facility (target: 99.0%)' },
+      { name: 'facility', label: 'Facility update', type: 'text', placeholder: 'LA migration ~75% complete; first production run May 18' },
+      { name: 'vendor', label: 'Vendor / supply chain', type: 'text', placeholder: 'added second envelope supplier; reduced sole-source risk' },
+      { name: 'cost', label: 'Cost', type: 'text', placeholder: 'cost per piece down 6 cents YoY through improved routing' },
+    ],
+  },
+  {
+    id: 'new_hires',
+    role: 'people',
+    title: 'New hires this month',
+    eyebrow: 'Team · New hires grid',
+    help: 'Up to 6 new hires for the team grid. Skip the slide if no new hires.',
+    repeater: true,
+    repeaterItemName: 'hire',
+    repeaterMin: 0,
+    repeaterMax: 6,
+    fields: [
+      { name: 'department', label: 'Department', type: 'text', placeholder: 'Sales' },
+      { name: 'name', label: 'Name', type: 'text', placeholder: 'Priya Shah' },
+      { name: 'title', label: 'Title', type: 'text', placeholder: 'Account Executive' },
+    ],
+  },
+  {
+    id: 'anniversaries',
+    role: 'people',
+    title: 'Anniversaries this month',
+    eyebrow: 'Team · Anniversaries & Birthdays',
+    help: 'Group by years of service.',
+    repeater: true,
+    repeaterItemName: 'anniversary',
+    repeaterMin: 0,
+    repeaterMax: 12,
+    fields: [
+      { name: 'years', label: 'Years', type: 'text', placeholder: '3 Year' },
+      { name: 'name', label: 'Name', type: 'text', placeholder: 'Sarah Patel' },
+    ],
+  },
+  {
+    id: 'birthdays',
+    role: 'people',
+    title: 'Birthdays this month',
+    eyebrow: 'Team · Anniversaries & Birthdays',
+    help: '',
+    repeater: true,
+    repeaterItemName: 'birthday',
+    repeaterMin: 0,
+    repeaterMax: 15,
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', placeholder: 'Aiyana Whitehorse' },
+      { name: 'date', label: 'Date', type: 'text', placeholder: 'May 4' },
+    ],
+  },
+  {
+    id: 'priorities',
+    role: 'exec',
+    title: 'Priorities for next month',
+    eyebrow: 'Looking ahead · Slide 1',
+    help: 'One commitment per team for the upcoming month.',
+    repeater: true,
+    repeaterItemName: 'priority',
+    repeaterMin: 0,
+    repeaterMax: 6,
+    fields: [
+      { name: 'team', label: 'Team', type: 'text', placeholder: 'Sales' },
+      { name: 'commitment', label: 'Commitment', type: 'text', placeholder: 'close $1.8M new ARR; 5 enterprise opportunities in late stage' },
+    ],
+  },
+  {
+    id: 'okr_checkin',
+    role: 'exec',
+    title: 'Q OKR check-in',
+    eyebrow: 'Looking ahead · Slide 2',
+    help: 'Status of each quarterly OKR. Mark as on track / at risk / off track.',
+    repeater: true,
+    repeaterItemName: 'okr',
+    repeaterMin: 0,
+    repeaterMax: 5,
+    fields: [
+      { name: 'okr', label: 'OKR', type: 'text', placeholder: 'ARR' },
+      { name: 'status', label: 'Status + detail', type: 'text', placeholder: '$10.5M target — on track ($9.2M exit-month)' },
+    ],
+  },
+  {
+    id: 'events',
+    role: 'exec',
+    title: 'Upcoming events',
+    eyebrow: 'Looking ahead · Slide 3',
+    help: 'Key dates the team should know about.',
+    repeater: true,
+    repeaterItemName: 'event',
+    repeaterMin: 0,
+    repeaterMax: 6,
+    fields: [
+      { name: 'date', label: 'Date', type: 'text', placeholder: 'May 8' },
+      { name: 'event', label: 'Event', type: 'text', placeholder: 'All Hands #2 (mid-month status check, virtual)' },
+    ],
+  },
+];
+
+// ========== STATE ==========
+const STATE_KEY = 'lettrlabs-allhands-intake-v1';
+let state = {
+  currentSection: 'meta',
+  data: {},      // section_id -> { fields } or { items: [...] } or { _skipped: true }
+  filter: 'all',
+};
+
+// ========== STORAGE (shared across all viewers) ==========
+async function loadState() {
+  try {
+    const result = await window.storage.get(STATE_KEY, true);  // shared=true
+    if (result && result.value) {
+      const parsed = JSON.parse(result.value);
+      state.data = parsed.data || {};
+      // Don't restore currentSection or filter — those are per-viewer
+    }
+  } catch (e) {
+    // No existing data; that's fine
+    console.log('No existing intake data:', e.message);
+  }
+}
+
+async function saveState() {
+  try {
+    await window.storage.set(STATE_KEY, JSON.stringify({ data: state.data }), true);  // shared=true
+  } catch (e) {
+    console.error('Save failed:', e);
+  }
+}
+
+// ========== RENDERING ==========
+function isSectionVisible(section) {
+  if (state.filter === 'all') return true;
+  return section.role === state.filter;
+}
+
+function isSectionComplete(section) {
+  const d = state.data[section.id];
+  if (!d) return false;
+  if (d._skipped) return true;
+  if (section.repeater) {
+    return Array.isArray(d.items) && d.items.length > 0 && d.items.some(item =>
+      Object.values(item).some(v => v && v.trim())
+    );
+  }
+  // For non-repeater: at least one field filled
+  return Object.entries(d).some(([k, v]) => k !== '_skipped' && v && v.trim());
+}
+
+function renderNav() {
+  const visible = SECTIONS.filter(isSectionVisible);
+  const html = ['<div class="nav-label">Sections</div>'];
+  visible.forEach(s => {
+    const active = s.id === state.currentSection ? 'active' : '';
+    const complete = isSectionComplete(s) ? 'complete' : '';
+    html.push(`<div class="nav-item ${active} ${complete}" onclick="goToSection('${s.id}')">${s.title}</div>`);
+  });
+  document.getElementById('nav-list').innerHTML = html.join('');
+
+  const total = SECTIONS.length;
+  const done = SECTIONS.filter(isSectionComplete).length;
+  document.getElementById('progress-text').innerHTML = `<strong>${done}</strong> of ${total} sections complete`;
+}
+
+function renderSection() {
+  const section = SECTIONS.find(s => s.id === state.currentSection);
+  if (!section || !isSectionVisible(section)) {
+    document.getElementById('section-content').innerHTML = `
+      <div class="empty-state">
+        <p>Select a section from the sidebar to begin.</p>
+      </div>`;
+    return;
+  }
+
+  const d = state.data[section.id] || {};
+  const skipped = !!d._skipped;
+
+  let html = `
+    <div class="section-header">
+      <p class="section-eyebrow">${section.eyebrow}</p>
+      <h1 class="section-title">${section.title}</h1>
+      ${section.help ? `<p class="section-help">${section.help}</p>` : ''}
+    </div>
+  `;
+
+  if (state.filter !== 'all' && state.filter === section.role) {
+    html += `
+      <div class="filter-banner">
+        <span>Showing only sections for: <strong>${roleLabel(state.filter)}</strong></span>
+        <button onclick="filterByRole('all')">Show all</button>
+      </div>`;
+  }
+
+  if (section.skippable !== false) {
+    html += `
+      <div class="skip-row">
+        <input type="checkbox" id="skip-${section.id}" ${skipped ? 'checked' : ''} onchange="toggleSkip('${section.id}', this.checked)">
+        <label for="skip-${section.id}">Skip this section — drop the slide from the deck</label>
+      </div>
+    `;
+  }
+
+  if (!skipped) {
+    if (section.repeater) {
+      html += renderRepeater(section, d);
+    } else {
+      html += renderFields(section, d);
+    }
+  }
+
+  document.getElementById('section-content').innerHTML = html;
+}
+
+function renderFields(section, data) {
+  return section.fields.map(f => {
+    const val = (data[f.name] || '').replace(/"/g, '&quot;');
+    const placeholder = (f.placeholder || '').replace(/"/g, '&quot;');
+    const hint = f.hint ? `<div class="hint">${f.hint}</div>` : '';
+    if (f.type === 'textarea') {
+      return `
+        <div class="field">
+          <label>${f.label}</label>
+          ${hint}
+          <textarea data-section="${section.id}" data-field="${f.name}" placeholder="${placeholder}" oninput="updateField(this)">${val}</textarea>
+        </div>`;
+    }
+    return `
+      <div class="field">
+        <label>${f.label}</label>
+        ${hint}
+        <input type="text" data-section="${section.id}" data-field="${f.name}" placeholder="${placeholder}" value="${val}" oninput="updateField(this)">
+      </div>`;
+  }).join('');
+}
+
+function renderRepeater(section, data) {
+  const items = data.items || [];
+  // Always show at least one empty item so users know to fill in
+  const display = items.length === 0 ? [{}] : items;
+  let html = '';
+  display.forEach((item, idx) => {
+    const fieldsHtml = section.fields.map(f => {
+      const val = (item[f.name] || '').replace(/"/g, '&quot;');
+      const placeholder = (f.placeholder || '').replace(/"/g, '&quot;');
+      return `
+        <div class="field" style="margin-bottom: 10px;">
+          <label style="font-size: 12px;">${f.label}</label>
+          <input type="text" data-section="${section.id}" data-item="${idx}" data-field="${f.name}" placeholder="${placeholder}" value="${val}" oninput="updateRepeaterField(this)">
+        </div>`;
+    }).join('');
+    html += `
+      <div class="repeater-item">
+        <span class="item-num">${section.repeaterItemName} ${idx + 1}</span>
+        <button class="remove-btn" onclick="removeItem('${section.id}', ${idx})" title="Remove">&times;</button>
+        ${fieldsHtml}
+      </div>`;
+  });
+  if (display.length < section.repeaterMax) {
+    html += `<button class="add-btn" onclick="addItem('${section.id}')">+ Add ${section.repeaterItemName}</button>`;
+  }
+  return html;
+}
+
+function roleLabel(role) {
+  const map = {
+    exec: 'Exec / Company', culture: 'Culture', sales: 'Sales',
+    marketing: 'Marketing', product: 'Product', engineering: 'Engineering',
+    cs: 'Customer Success', ops: 'Operations', people: 'People / HR',
+  };
+  return map[role] || role;
+}
+
+// ========== EVENT HANDLERS ==========
+function goToSection(id) {
+  state.currentSection = id;
+  renderAll();
+}
+
+function filterByRole(role) {
+  state.filter = role;
+  document.getElementById('role-filter').value = role;
+  // Switch to first visible section if current isn't in the filter
+  const visible = SECTIONS.filter(isSectionVisible);
+  if (visible.length > 0 && !visible.find(s => s.id === state.currentSection)) {
+    state.currentSection = visible[0].id;
+  }
+  renderAll();
+}
+
+function toggleSkip(sectionId, checked) {
+  if (!state.data[sectionId]) state.data[sectionId] = {};
+  state.data[sectionId]._skipped = checked;
+  saveState();
+  renderAll();
+}
+
+function updateField(el) {
+  const sectionId = el.dataset.section;
+  const fieldName = el.dataset.field;
+  if (!state.data[sectionId]) state.data[sectionId] = {};
+  state.data[sectionId][fieldName] = el.value;
+  saveState();
+  renderNav();  // Update completion indicator
+}
+
+function updateRepeaterField(el) {
+  const sectionId = el.dataset.section;
+  const idx = parseInt(el.dataset.item);
+  const fieldName = el.dataset.field;
+  if (!state.data[sectionId]) state.data[sectionId] = { items: [] };
+  if (!state.data[sectionId].items) state.data[sectionId].items = [];
+  while (state.data[sectionId].items.length <= idx) {
+    state.data[sectionId].items.push({});
+  }
+  state.data[sectionId].items[idx][fieldName] = el.value;
+  saveState();
+  renderNav();
+}
+
+function addItem(sectionId) {
+  if (!state.data[sectionId]) state.data[sectionId] = { items: [] };
+  if (!state.data[sectionId].items) state.data[sectionId].items = [];
+  state.data[sectionId].items.push({});
+  saveState();
+  renderSection();
+}
+
+function removeItem(sectionId, idx) {
+  if (!state.data[sectionId] || !state.data[sectionId].items) return;
+  state.data[sectionId].items.splice(idx, 1);
+  saveState();
+  renderSection();
+  renderNav();
+}
+
+async function resetAll() {
+  if (!confirm('Clear all answers from all sections? This affects everyone with this link.')) return;
+  state.data = {};
+  await saveState();
+  renderAll();
+}
+
+function buildDeck() {
+  // Compose clean output JSON: drop empty sections, drop _skipped, drop empty items
+  const output = {};
+  SECTIONS.forEach(s => {
+    const d = state.data[s.id];
+    if (!d) return;
+    if (d._skipped) {
+      output[s.id] = { skipped: true };
+      return;
+    }
+    if (s.repeater) {
+      const items = (d.items || []).filter(item =>
+        Object.values(item).some(v => v && v.trim())
+      );
+      if (items.length > 0) output[s.id] = { items };
+    } else {
+      const cleaned = {};
+      Object.entries(d).forEach(([k, v]) => {
+        if (k !== '_skipped' && v && v.trim()) cleaned[k] = v.trim();
+      });
+      if (Object.keys(cleaned).length > 0) output[s.id] = cleaned;
+    }
+  });
+
+  const json = JSON.stringify(output, null, 2);
+  const wrapper = `BUILD ALL-HANDS DECK\n\n${json}`;
+  document.getElementById('output-json').textContent = wrapper;
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+  document.getElementById('copy-btn').textContent = 'Copy JSON';
+  document.getElementById('copy-btn').classList.remove('copied');
+}
+
+function copyJSON() {
+  const text = document.getElementById('output-json').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied ✓';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy JSON';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+function renderAll() {
+  renderNav();
+  renderSection();
+}
+
+// ========== INIT ==========
+(async function init() {
+  await loadState();
+  renderAll();
+})();
+</script>
+
+</body>
+</html>
